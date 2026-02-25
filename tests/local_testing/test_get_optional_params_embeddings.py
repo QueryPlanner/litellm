@@ -69,3 +69,36 @@ def test_bedrock_embed_v2_with_drop_params():
     )
     print(f"received optional_params: {optional_params}")
     assert optional_params == {"dimensions": 512, "embeddingTypes": ["binary"]}
+
+def test_openai_proxy_embedding_dimensions():
+    # Proxies that use custom_llm_provider=openai should support dimensions
+    litellm.drop_params = False
+    optional_params = get_optional_params_embeddings(
+        model="nvcf/nvidia/llama-3.2-nv-embedqa-1b-v2",
+        dimensions=1024,
+        custom_llm_provider="openai",
+    )
+    assert optional_params == {"dimensions": 1024}
+
+def test_openai_ada_002_dimensions_drop():
+    # If drop_params=True, we should drop it for older OpenAI models
+    litellm.drop_params = True
+    optional_params = get_optional_params_embeddings(
+        model="text-embedding-ada-002",
+        dimensions=1024,
+        custom_llm_provider="openai",
+    )
+    assert optional_params == {}
+
+def test_openai_ada_002_dimensions_error():
+    # If drop_params=False, we should raise an error for older OpenAI models
+    litellm.drop_params = False
+    try:
+        optional_params = get_optional_params_embeddings(
+            model="text-embedding-ada-002",
+            dimensions=1024,
+            custom_llm_provider="openai",
+        )
+        assert False, "Should raise UnsupportedParamsError"
+    except litellm.UnsupportedParamsError:
+        pass

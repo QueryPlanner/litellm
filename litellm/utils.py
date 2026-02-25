@@ -3194,12 +3194,15 @@ def get_optional_params_embeddings(  # noqa: PLR0915
             and "text-embedding-3" not in model
             and "dimensions" in non_default_params.keys()
         ):
-            raise UnsupportedParamsError(
-                status_code=500,
-                message="Setting dimensions is not supported for OpenAI `text-embedding-3` and later models. To drop it from the call, set `litellm.drop_params = True`.",
-            )
-        else:
-            optional_params = non_default_params
+            if drop_params is True or getattr(litellm, "drop_params", False) is True:
+                non_default_params.pop("dimensions", None)
+            elif model == "text-embedding-ada-002":
+                raise UnsupportedParamsError(
+                    status_code=500,
+                    message="Setting dimensions is not supported for OpenAI `text-embedding-ada-002` and older models. To drop it from the call, set `litellm.drop_params = True`.",
+                )
+        
+        optional_params = non_default_params
     elif custom_llm_provider == "triton":
         supported_params = get_supported_openai_params(
             model=model,
