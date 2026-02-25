@@ -797,6 +797,8 @@ def convert_to_model_response_object(  # noqa: PLR0915
             _response_headers=_response_headers,
             convert_tool_call_to_json_mode=convert_tool_call_to_json_mode,
         )
-        raise Exception(
-            f"Invalid response object {traceback.format_exc()}\n\nreceived_args={received_args}"
+        raise litellm.exceptions.APIResponseValidationError(
+            message=f"Invalid response object {traceback.format_exc()}\n\nreceived_args={received_args}",
+            llm_provider="",
+            model=""
         )
